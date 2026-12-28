@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.16)
+if(NOT DEFINED CMAKE_TOOLCHAIN_FILE)
+  set(CMAKE_TOOLCHAIN_FILE "$ENV{VITASDK}/share/vita.toolchain.cmake" CACHE PATH "toolchain")
+endif()
+project(vitabatt C)
+include("$ENV{VITASDK}/share/vita.cmake" REQUIRED)
+
+set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -Wall -O2 -fno-builtin")
+add_executable(vitabatt main.c)
+set_target_properties(vitabatt PROPERTIES LINK_FLAGS "-nostdlib")
+target_link_libraries(vitabatt SceLibKernel_stub SceNet_stub ScePower_stub SceSysmodule_stub)
+vita_create_self(vitabatt.suprx vitabatt CONFIG ${CMAKE_SOURCE_DIR}/exports.yml UNSAFE)
