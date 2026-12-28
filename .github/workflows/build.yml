@@ -3,15 +3,23 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: vitasdk/vitasdk
-    env:
-      VITASDK: /usr/local/vitasdk
+    container:
+      image: vitasdk/vitasdk
+      options: --user root
     steps:
-      - run: apk add --no-cache cmake make
+      - name: Install tools
+        run: |
+          if ! command -v cmake || ! command -v make; then
+            apt-get update
+            apt-get install -y cmake make
+          fi
       - uses: actions/checkout@v4
-      - run: cmake -B build && cmake --build build
+      - name: Build
+        run: |
+          export VITASDK="${VITASDK:-/usr/local/vitasdk}"
+          cmake -B build
+          cmake --build build
       - uses: actions/upload-artifact@v4
         with:
           name: vitabatt
           path: build/vitabatt.suprx
-          
