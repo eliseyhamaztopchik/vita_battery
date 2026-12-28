@@ -1,0 +1,17 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: vitasdk/vitasdk
+    env:
+      VITASDK: /usr/local/vitasdk
+    steps:
+      - run: apk add --no-cache cmake make
+      - uses: actions/checkout@v4
+      - run: cmake -B build && cmake --build build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitabatt
+          path: build/vitabatt.suprx
+          
